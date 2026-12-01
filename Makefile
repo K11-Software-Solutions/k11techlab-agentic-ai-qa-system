@@ -4,7 +4,7 @@
 
 .PHONY: help install lint test test-unit test-integration test-e2e \
         run-webhook run-all stop clean docker-build docker-up docker-down \
-        check-syntax
+	check-syntax pr-risk-radar-demo
 
 PYTHON   ?= python
 PIP      ?= pip
@@ -33,6 +33,7 @@ help:
 	@echo ""
 	@echo "  Run locally"
 	@echo "    run-webhook      Start FastAPI webhook on :9000"
+	@echo "    pr-risk-radar-demo Replay PR Risk Radar fixtures and print artifact summary"
 	@echo ""
 	@echo "  Docker"
 	@echo "    docker-build     Build webhook image"
@@ -93,6 +94,11 @@ test-cov:
 # ── Run locally ───────────────────────────────────────────────────────────────
 run-webhook:
 	$(UVICORN) api.webhook:app --host 0.0.0.0 --port 9000 --reload
+
+pr-risk-radar-demo:
+	$(PYTHON) -m incubator.pr_risk_radar.replay --input docs/incubator/pr-risk-radar/fixtures/high-risk-payload.json --output-dir artifacts/pr-risk-radar
+	$(PYTHON) -m incubator.pr_risk_radar.replay --input docs/incubator/pr-risk-radar/fixtures/low-risk-payload.json --output-dir artifacts/pr-risk-radar
+	$(PYTHON) -c "import json, pathlib; files=sorted(pathlib.Path('artifacts/pr-risk-radar').glob('*.json')); print('PR Risk Radar artifacts:'); [print(f' - {f}: score={json.loads(f.read_text(encoding=\"utf-8\"))[\"score\"]} action={json.loads(f.read_text(encoding=\"utf-8\"))[\"decision\"][\"action\"]}') for f in files[-2:]]"
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 docker-build:

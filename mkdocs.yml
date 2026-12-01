@@ -58,3 +58,4 @@ nav:
       - B. How to Use the HTTP API for Webhook, HITL, and Status: appendix/b-api.md
       - C. How to Reproduce Evaluation Runs and Metrics: appendix/c-reproduce.md
       - D. How to Interpret Core Concepts and Pipeline Terminology: appendix/d-glossary.md
+      - E. How to Run the PR Risk Radar Demo and Review Evidence: appendix/e-pr-risk-radar.md
