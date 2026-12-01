@@ -8,6 +8,12 @@ A production-grade, LangGraph-native CI/CD quality pipeline: **14 specialist age
 
 > **Research Paper:** Jadhav, K. (2026). *Autonomous CI/CD Quality Assurance Using LangGraph Multi-Agent Orchestration and Risk-Proportionate Human-in-the-Loop Control.* Zenodo. https://doi.org/10.5281/zenodo.20543872
 
+## Book-Length Documentation
+
+For a full chapter-by-chapter manual of this system, start here:
+
+- [Agentic AI QA System book](docs/book/index.md)
+
 ---
 
 ## Architecture
