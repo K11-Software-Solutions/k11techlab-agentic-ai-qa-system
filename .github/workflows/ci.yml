@@ -58,6 +58,64 @@ jobs:
       - name: Run unit tests
         run: pytest tests/unit/ -v --tb=short --asyncio-mode=auto
 
+        - name: Generate PR Risk Radar sample artifact
+        run: |
+          python - <<'PY'
+          from incubator.pr_risk_radar.artifact import emit_artifact
+          from incubator.pr_risk_radar.models import Decision, EvaluationResult, PullRequestContext, RuleResult, ScoreTrace
+          from incubator.pr_risk_radar.scoring import run_metadata
+
+          context = PullRequestContext(
+            title="CI sample PR",
+            body="Generated in CI",
+            changed_files=["pipeline/sample.py"],
+            patches=["+ print('sample')"],
+            changed_file_count=1,
+            lines_changed=1,
+          )
+
+          result = EvaluationResult(
+            score=0.25,
+            decision=Decision(
+              band="low",
+              action="pass",
+              require_human_approval=False,
+              required_reviewers=[],
+            ),
+            score_trace=ScoreTrace(
+              weighted_sum=0.25,
+              adjustment_sum=0.0,
+              raw_score=0.25,
+              normalized_score=0.25,
+            ),
+            rules=[
+              RuleResult(
+                name="high_impact_change_without_tests",
+                triggered=True,
+                confidence=0.25,
+                evidence_paths=["pipeline/sample.py"],
+                explanation="Sample CI artifact rule.",
+              )
+            ],
+          )
+
+          path = emit_artifact(
+            repository="K11-Software-Solutions/k11techlab-agentic-ai-qa-system",
+            pr_number=0,
+            context=context,
+            evaluation=result,
+            run_meta=run_metadata(),
+          )
+          print(f"Created artifact: {path}")
+          PY
+
+        - name: Upload PR Risk Radar artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-risk-radar-artifacts
+          path: artifacts/pr-risk-radar/*.json
+          if-no-files-found: error
+
   # ── 3. Integration tests ────────────────────────────────────────────────────
   integration:
     name: Integration Tests
