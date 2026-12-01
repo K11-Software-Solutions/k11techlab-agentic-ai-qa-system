@@ -2,12 +2,41 @@
 
 ## Evidence-First Pull Request Quality Gates with LangGraph and Specialist Agents
 
-K11 Software Solutions
-First edition, November 2026
+<div class="book-hero">
+	<p><strong>K11 Software Solutions</strong></p>
+	<p class="book-meta">First edition, November 2026</p>
+	<p class="book-meta">Repository: k11techlab-agentic-ai-qa-system</p>
+</div>
 
 This book documents the K11tech Agentic AI QA System as implemented in this repository. It explains how the system reasons about pull-request risk, dispatches specialist QA agents in parallel, pauses for human approval when risk is high, and produces an auditable release recommendation.
 
 Unlike generic AI testing examples, this system is opinionated for CI/CD: fail closed on uncertainty, preserve full run state, and generate artifacts that are useful to developers, QA leads, and release managers.
+
+## Author and research context
+
+- Author: Kavita Jadhav
+- Organization: K11 Software Solutions
+- System focus: Autonomous pull-request quality assurance with risk-proportionate human review
+- Related paper: Autonomous CI/CD Quality Assurance Using LangGraph Multi-Agent Orchestration and Risk-Proportionate Human-in-the-Loop Control, Zenodo, 2026
+
+## How to cite this work
+
+<div class="citation-block">
+Jadhav, K. (2026). <em>Autonomous CI/CD Quality Assurance Using LangGraph Multi-Agent Orchestration and Risk-Proportionate Human-in-the-Loop Control</em>. Zenodo. https://doi.org/10.5281/zenodo.20543872
+</div>
+
+BibTeX:
+
+```bibtex
+@misc{jadhav2026agenticqa,
+	author       = {Jadhav, Kavita},
+	title        = {Autonomous CI/CD Quality Assurance Using LangGraph Multi-Agent Orchestration and Risk-Proportionate Human-in-the-Loop Control},
+	year         = {2026},
+	publisher    = {Zenodo},
+	doi          = {10.5281/zenodo.20543872},
+	url          = {https://doi.org/10.5281/zenodo.20543872}
+}
+```
 
 ## Who this book is for
 
@@ -21,7 +50,7 @@ Unlike generic AI testing examples, this system is opinionated for CI/CD: fail c
 - Learn the architecture quickly: Chapters 1 to 3.
 - Understand internal mechanics: Chapters 4 to 7.
 - Operate and tune the system: Chapters 8 to 10.
-- Evaluate confidence and limits: Chapters 11 to 14.
+- Evaluate confidence and limits: Chapters 11 to 15.
 - Use command and API details: Appendices A to D.
 
 ## Contents
@@ -51,6 +80,7 @@ Unlike generic AI testing examples, this system is opinionated for CI/CD: fail c
 12. [How to Work Within Known Limitations and Failure Modes](part4/12-limitations.md)
 13. [How to Troubleshoot Runs and Recover Quickly](part4/13-troubleshooting.md)
 14. [How to Extend the Platform with New Agents and Integrations](part4/14-extending.md)
+15. [How the Book Evolved Across Editions and Updates](part4/15-book-changelog.md)
 
 ### Appendices
 

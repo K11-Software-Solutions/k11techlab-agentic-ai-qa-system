@@ -6,6 +6,28 @@ repo_name: K11-Software-Solutions/k11techlab-agentic-ai-qa-system
 
 theme:
   name: material
+    palette:
+        - scheme: default
+            primary: teal
+            accent: amber
+    font:
+        text: Source Sans 3
+        code: JetBrains Mono
+    features:
+        - navigation.sections
+        - navigation.top
+        - navigation.footer
+        - content.code.copy
+        - search.suggest
+        - search.highlight
+
+markdown_extensions:
+    - admonition
+    - attr_list
+    - md_in_html
+
+extra_css:
+    - stylesheets/extra.css
 
 use_directory_urls: true
 docs_dir: docs/book
@@ -30,6 +52,7 @@ nav:
       - 12. How to Work Within Known Limitations and Failure Modes: part4/12-limitations.md
       - 13. How to Troubleshoot Runs and Recover Quickly: part4/13-troubleshooting.md
       - 14. How to Extend the Platform with New Agents and Integrations: part4/14-extending.md
+      - 15. How the Book Evolved Across Editions and Updates: part4/15-book-changelog.md
   - Appendices:
       - A. How to Use Commands for Setup, Testing, and Operations: appendix/a-commands.md
       - B. How to Use the HTTP API for Webhook, HITL, and Status: appendix/b-api.md

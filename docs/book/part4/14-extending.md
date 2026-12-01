@@ -40,4 +40,4 @@ Potential enhancements:
 - expanded non-functional testing packs
 - longitudinal trend dashboards over run history
 
-Next: [Appendix A](../appendix/a-commands.md)
+Next: [Chapter 15](15-book-changelog.md)

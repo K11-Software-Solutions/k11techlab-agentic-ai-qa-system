@@ -1,0 +1,38 @@
+:root {
+  --book-hero-bg: linear-gradient(120deg, #0f766e 0%, #155e75 48%, #7c2d12 100%);
+  --book-hero-fg: #f8fafc;
+}
+
+.md-typeset h1 {
+  letter-spacing: 0.01em;
+}
+
+.book-hero {
+  background: var(--book-hero-bg);
+  color: var(--book-hero-fg);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  margin: 0.4rem 0 1.2rem;
+}
+
+.book-hero p {
+  margin: 0.25rem 0;
+}
+
+.book-meta {
+  font-size: 0.95rem;
+  opacity: 0.95;
+}
+
+.citation-block {
+  border-left: 4px solid #0f766e;
+  background: #f5fbfb;
+  padding: 0.8rem 1rem;
+  margin: 0.8rem 0 1.2rem;
+}
+
+@media (max-width: 700px) {
+  .book-hero {
+    padding: 0.9rem 0.9rem;
+  }
+}
