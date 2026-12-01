@@ -6,28 +6,28 @@ repo_name: K11-Software-Solutions/k11techlab-agentic-ai-qa-system
 
 theme:
   name: material
-    palette:
-        - scheme: default
-            primary: teal
-            accent: amber
-    font:
-        text: Source Sans 3
-        code: JetBrains Mono
-    features:
-        - navigation.sections
-        - navigation.top
-        - navigation.footer
-        - content.code.copy
-        - search.suggest
-        - search.highlight
+  palette:
+    - scheme: default
+      primary: teal
+      accent: amber
+  font:
+    text: Source Sans 3
+    code: JetBrains Mono
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - search.suggest
+    - search.highlight
 
 markdown_extensions:
-    - admonition
-    - attr_list
-    - md_in_html
+  - admonition
+  - attr_list
+  - md_in_html
 
 extra_css:
-    - stylesheets/extra.css
+  - stylesheets/extra.css
 
 use_directory_urls: true
 docs_dir: docs/book
