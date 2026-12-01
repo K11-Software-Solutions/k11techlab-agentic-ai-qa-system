@@ -1,0 +1,27 @@
+{
+  "action": "opened",
+  "repository": {
+    "full_name": "K11-Software-Solutions/sample"
+  },
+  "pull_request": {
+    "number": 102,
+    "title": "Refactor docs helper",
+    "body": "Small non-critical refactor",
+    "changed_files": 2,
+    "additions": 10,
+    "deletions": 4,
+    "head": {
+      "sha": "def1234567890abc"
+    }
+  },
+  "files": [
+    {
+      "filename": "docs/helpers/formatter.py",
+      "patch": "+ normalize_whitespace(text)\n"
+    },
+    {
+      "filename": "tests/unit/test_formatter.py",
+      "patch": "+ assert normalize_whitespace('a  b') == 'a b'\n"
+    }
+  ]
+}

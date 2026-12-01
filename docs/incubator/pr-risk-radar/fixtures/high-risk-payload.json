@@ -1,0 +1,39 @@
+{
+  "action": "opened",
+  "repository": {
+    "full_name": "K11-Software-Solutions/sample"
+  },
+  "pull_request": {
+    "number": 101,
+    "title": "Switch model provider and auth token flow",
+    "body": "Large security-impacting refactor",
+    "changed_files": 5,
+    "additions": 260,
+    "deletions": 170,
+    "head": {
+      "sha": "abc1234567890def"
+    }
+  },
+  "files": [
+    {
+      "filename": "pipeline/model_router.py",
+      "patch": "+ provider = \"openai\"\n+ model = \"gpt-5\"\n"
+    },
+    {
+      "filename": "pipeline/auth_guard.py",
+      "patch": "+ token = \"hardcoded-token\"\n+ authorize(request)\n"
+    },
+    {
+      "filename": "agents/safety_rules.py",
+      "patch": "- safety_check_enabled = True\n"
+    },
+    {
+      "filename": "api/webhook.py",
+      "patch": "+ secret = \"abc\"\n"
+    },
+    {
+      "filename": "pipeline/critical_path.py",
+      "patch": "+ payment_authorize()\n"
+    }
+  ]
+}

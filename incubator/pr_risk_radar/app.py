@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import logging
 import os
 from typing import Any
 
@@ -15,8 +16,13 @@ from .artifact import emit_artifact
 from .config import load_policy, policy_path
 from .github_publish import GitHubPublisher
 from .models import PullRequestContext
+from .observability import MetricsStore, build_run_key, elapsed_ms, start_timer
 from .render import render_pr_comment
 from .scoring import evaluate_pull_request, run_metadata
+from .security import redact_text, sanitize_log_dict
+
+logger = logging.getLogger("incubator.pr_risk_radar")
+metrics_store = MetricsStore()
 
 async def health(_: Request) -> JSONResponse:
     policy = load_policy()
@@ -37,6 +43,7 @@ async def health(_: Request) -> JSONResponse:
 async def github_webhook(
     request: Request,
 ):
+    started_at = start_timer()
     x_github_event = request.headers.get("x-github-event", "")
     x_hub_signature_256 = request.headers.get("x-hub-signature-256", "")
     body = await request.body()
@@ -50,11 +57,25 @@ async def github_webhook(
     if action not in {"opened", "synchronize", "reopened"}:
         return JSONResponse({"status": "ignored", "action": action})
 
+    repository = payload.get("repository", {}).get("full_name", "")
+    pr_number = payload.get("pull_request", {}).get("number", 0)
+    head_sha = str(payload.get("pull_request", {}).get("head", {}).get("sha", "")).strip()
+    run_key = build_run_key(repository, int(pr_number), head_sha)
+    logger.info(
+        "pr_risk_radar.webhook.received %s",
+        sanitize_log_dict(
+            {
+                "repository": repository,
+                "pr_number": pr_number,
+                "action": action,
+                "run_key": run_key,
+            }
+        ),
+    )
+
     context = _extract_context(payload)
     evaluation = evaluate_pull_request(context)
     metadata = run_metadata()
-    repository = payload.get("repository", {}).get("full_name", "")
-    pr_number = payload.get("pull_request", {}).get("number", 0)
     artifact_path = emit_artifact(
         repository=repository,
         pr_number=pr_number,
@@ -73,7 +94,6 @@ async def github_webhook(
     if publish_result["enabled"]:
         try:
             token = os.getenv("GITHUB_TOKEN", "")
-            head_sha = str(payload.get("pull_request", {}).get("head", {}).get("sha", "")).strip()
             if not token:
                 raise ValueError("GITHUB_TOKEN is required when publishing is enabled")
             if not head_sha:
@@ -93,12 +113,32 @@ async def github_webhook(
             publish_result["comment_url"] = published.comment_url
             publish_result["check_run_url"] = published.check_run_url
         except Exception as exc:
-            publish_result["error"] = str(exc)
+            publish_result["error"] = redact_text(str(exc))
+
+    latency_ms = round(elapsed_ms(started_at), 2)
+    metrics_store.record(evaluation.decision.action, latency_ms)
+    logger.info(
+        "pr_risk_radar.webhook.processed %s",
+        sanitize_log_dict(
+            {
+                "repository": repository,
+                "pr_number": pr_number,
+                "run_key": run_key,
+                "score": evaluation.score,
+                "action": evaluation.decision.action,
+                "latency_ms": latency_ms,
+            }
+        ),
+    )
 
     return JSONResponse(
         {
             "status": "processed",
-            "metadata": metadata,
+            "metadata": {
+                **metadata,
+                "run_key": run_key,
+                "latency_ms": latency_ms,
+            },
             "repository": repository,
             "pr_number": pr_number,
             "score": evaluation.score,
@@ -108,6 +148,7 @@ async def github_webhook(
             "artifact": {
                 "path": str(artifact_path),
             },
+            "metrics": metrics_store.snapshot(),
             "publish": publish_result,
         },
         status_code=202,

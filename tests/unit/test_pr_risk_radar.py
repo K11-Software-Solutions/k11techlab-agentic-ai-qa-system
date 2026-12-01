@@ -86,6 +86,9 @@ def test_webhook_processes_pull_request_event(monkeypatch, tmp_path):
     assert len(data["rules"]) == 8
     assert data["artifact"]["path"].endswith(".json")
     assert data["publish"]["enabled"] is False
+    assert len(data["metadata"]["run_key"]) == 16
+    assert data["metadata"]["latency_ms"] >= 0
+    assert data["metrics"]["total_runs"] >= 1
 
 
 def test_signature_validation_when_secret_configured(monkeypatch):
