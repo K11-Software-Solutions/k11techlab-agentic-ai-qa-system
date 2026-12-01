@@ -1,12 +1,15 @@
 import hashlib
 import hmac
+import json
 
 from starlette.testclient import TestClient
 
 from incubator.pr_risk_radar.app import app
+from incubator.pr_risk_radar.artifact import emit_artifact
 from incubator.pr_risk_radar.config import load_policy
+from incubator.pr_risk_radar.github_publish import _action_to_conclusion
 from incubator.pr_risk_radar.models import PullRequestContext
-from incubator.pr_risk_radar.scoring import evaluate_pull_request
+from incubator.pr_risk_radar.scoring import evaluate_pull_request, run_metadata
 
 
 def _sample_payload() -> dict:
@@ -66,8 +69,9 @@ def test_webhook_ignores_non_pr_events():
     assert resp.json()["status"] == "ignored"
 
 
-def test_webhook_processes_pull_request_event():
+def test_webhook_processes_pull_request_event(monkeypatch, tmp_path):
     client = TestClient(app)
+    monkeypatch.setenv("PR_RISK_RADAR_ARTIFACT_DIR", str(tmp_path))
 
     resp = client.post(
         "/webhook/github",
@@ -80,6 +84,8 @@ def test_webhook_processes_pull_request_event():
     assert data["status"] == "processed"
     assert "score" in data
     assert len(data["rules"]) == 8
+    assert data["artifact"]["path"].endswith(".json")
+    assert data["publish"]["enabled"] is False
 
 
 def test_signature_validation_when_secret_configured(monkeypatch):
@@ -98,8 +104,6 @@ def test_signature_validation_when_secret_configured(monkeypatch):
     )
     assert bad_resp.status_code == 401
 
-    import json
-
     raw_body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
     signature = "sha256=" + hmac.new(b"test-secret", raw_body, hashlib.sha256).hexdigest()
     good_resp = client.post(
@@ -112,3 +116,37 @@ def test_signature_validation_when_secret_configured(monkeypatch):
         content=raw_body,
     )
     assert good_resp.status_code == 202
+
+
+def test_emit_artifact_writes_schema_payload(tmp_path):
+    policy = load_policy()
+    context = PullRequestContext(
+        title="Model and auth changes",
+        body="security review",
+        changed_files=["pipeline/model_router.py", "pipeline/auth_guard.py"],
+        patches=["+ model = \"gpt-5\"\n+ token = \"x\""],
+        changed_file_count=2,
+        lines_changed=10,
+    )
+    evaluation = evaluate_pull_request(context, policy=policy)
+    artifact = emit_artifact(
+        repository="K11-Software-Solutions/sample",
+        pr_number=12,
+        context=context,
+        evaluation=evaluation,
+        run_meta=run_metadata(),
+        output_dir=tmp_path,
+    )
+
+    payload = json.loads(artifact.read_text(encoding="utf-8"))
+    assert payload["schema"] == "pr-risk-radar-artifact/v1"
+    assert payload["repository"] == "K11-Software-Solutions/sample"
+    assert payload["pr_number"] == 12
+    assert len(payload["context_hash"]) == 64
+
+
+def test_action_to_conclusion_mapping():
+    assert _action_to_conclusion("pass") == "success"
+    assert _action_to_conclusion("warning") == "neutral"
+    assert _action_to_conclusion("review_required") == "action_required"
+    assert _action_to_conclusion("block") == "failure"

@@ -11,8 +11,11 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 
+from .artifact import emit_artifact
 from .config import load_policy, policy_path
+from .github_publish import GitHubPublisher
 from .models import PullRequestContext
+from .render import render_pr_comment
 from .scoring import evaluate_pull_request, run_metadata
 
 async def health(_: Request) -> JSONResponse:
@@ -49,17 +52,63 @@ async def github_webhook(
 
     context = _extract_context(payload)
     evaluation = evaluate_pull_request(context)
+    metadata = run_metadata()
+    repository = payload.get("repository", {}).get("full_name", "")
+    pr_number = payload.get("pull_request", {}).get("number", 0)
+    artifact_path = emit_artifact(
+        repository=repository,
+        pr_number=pr_number,
+        context=context,
+        evaluation=evaluation,
+        run_meta=metadata,
+        output_dir=os.getenv("PR_RISK_RADAR_ARTIFACT_DIR", "artifacts/pr-risk-radar"),
+    )
+
+    publish_result = {
+        "enabled": _publish_enabled(),
+        "comment_url": None,
+        "check_run_url": None,
+        "error": None,
+    }
+    if publish_result["enabled"]:
+        try:
+            token = os.getenv("GITHUB_TOKEN", "")
+            head_sha = str(payload.get("pull_request", {}).get("head", {}).get("sha", "")).strip()
+            if not token:
+                raise ValueError("GITHUB_TOKEN is required when publishing is enabled")
+            if not head_sha:
+                raise ValueError("pull_request.head.sha is required for check run creation")
+
+            publisher = GitHubPublisher(token=token)
+            comment_body = render_pr_comment(evaluation)
+            details_url = _details_url(pr_number)
+            published = await publisher.publish(
+                repository=repository,
+                pr_number=pr_number,
+                head_sha=head_sha,
+                comment_body=comment_body,
+                action=evaluation.decision.action,
+                details_url=details_url,
+            )
+            publish_result["comment_url"] = published.comment_url
+            publish_result["check_run_url"] = published.check_run_url
+        except Exception as exc:
+            publish_result["error"] = str(exc)
 
     return JSONResponse(
         {
             "status": "processed",
-            "metadata": run_metadata(),
-            "repository": payload.get("repository", {}).get("full_name", ""),
-            "pr_number": payload.get("pull_request", {}).get("number", 0),
+            "metadata": metadata,
+            "repository": repository,
+            "pr_number": pr_number,
             "score": evaluation.score,
             "decision": evaluation.decision.model_dump(),
             "score_trace": evaluation.score_trace.model_dump(),
             "rules": [r.model_dump() for r in evaluation.rules],
+            "artifact": {
+                "path": str(artifact_path),
+            },
+            "publish": publish_result,
         },
         status_code=202,
     )
@@ -111,6 +160,18 @@ def _extract_context(payload: dict[str, Any]) -> PullRequestContext:
         changed_file_count=changed_file_count,
         lines_changed=lines_changed,
     )
+
+
+def _publish_enabled() -> bool:
+    raw = os.getenv("PR_RISK_RADAR_PUBLISH_TO_GITHUB", "false").strip().lower()
+    return raw in {"1", "true", "yes", "on"}
+
+
+def _details_url(pr_number: int) -> str | None:
+    base = os.getenv("PR_RISK_RADAR_DETAILS_URL_BASE", "").strip().rstrip("/")
+    if not base:
+        return None
+    return f"{base}/pr/{pr_number}"
 
 
 app = Starlette(
