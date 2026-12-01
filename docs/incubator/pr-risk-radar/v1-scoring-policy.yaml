@@ -1,0 +1,95 @@
+version: 1
+name: pr-risk-radar-default
+
+scoring:
+  max_score: 1.0
+  aggregation: weighted_sum_capped
+  confidence_scale:
+    min: 0.0
+    max: 1.0
+
+bands:
+  low:
+    min: 0.00
+    max: 0.39
+    action: pass
+  medium:
+    min: 0.40
+    max: 0.69
+    action: warning
+  high:
+    min: 0.70
+    max: 0.84
+    action: review_required
+  critical:
+    min: 0.85
+    max: 1.00
+    action: block
+
+rules:
+  prompt_or_system_instruction_change:
+    enabled: true
+    weight: 0.12
+    rationale: Prompt and system directive changes can silently alter behavior and safety posture.
+
+  model_or_provider_change:
+    enabled: true
+    weight: 0.14
+    rationale: Model or provider shifts can alter output distribution, safety, and latency.
+
+  eval_coverage_drop:
+    enabled: true
+    weight: 0.13
+    rationale: Reduced eval coverage weakens confidence in release readiness.
+
+  safety_test_coverage_drop:
+    enabled: true
+    weight: 0.14
+    rationale: Lower safety coverage increases risk of policy and harm regressions.
+
+  pii_or_sensitive_data_path_change:
+    enabled: true
+    weight: 0.12
+    rationale: Data-path changes can introduce privacy or compliance exposure.
+
+  auth_or_authorization_path_change:
+    enabled: true
+    weight: 0.11
+    rationale: Access control modifications carry elevated exploit and leakage risk.
+
+  secret_or_config_exposure_risk:
+    enabled: true
+    weight: 0.12
+    rationale: Secrets and insecure config handling can create immediate incident risk.
+
+  high_impact_change_without_tests:
+    enabled: true
+    weight: 0.12
+    rationale: Critical file changes without matching tests reduce trust in correctness.
+
+adjustments:
+  file_count_large_pr:
+    enabled: true
+    condition:
+      changed_files_gte: 40
+    add_score: 0.03
+
+  patch_size_large_pr:
+    enabled: true
+    condition:
+      lines_changed_gte: 1200
+    add_score: 0.03
+
+policy:
+  fail_open: false
+  require_human_approval_on:
+    - critical
+  required_reviewers:
+    - qa-lead
+    - ai-safety-owner
+
+outputs:
+  include_score_trace: true
+  include_rule_evidence: true
+  include_recommendations: true
+  include_run_metadata: true
