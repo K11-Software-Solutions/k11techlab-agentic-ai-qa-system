@@ -4,6 +4,11 @@ This chapter tracks meaningful documentation updates so readers can understand w
 
 ## Edition ledger
 
+### December 2, 2026
+
+- Added a reviewer walkthrough for an authorized test repository, including the approval checkpoint and examples of how to assess incomplete test evidence.
+- Aligned the run, review, and output chapters with the current status fields, verdict names, and human review threshold.
+
 ### First edition - November 2026
 
 - Introduced a full chaptered manual for the K11tech Agentic AI QA System.

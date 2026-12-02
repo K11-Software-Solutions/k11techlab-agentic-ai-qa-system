@@ -10,7 +10,13 @@
 
 This book documents the K11tech Agentic AI QA System as implemented in this repository. It explains how the system reasons about pull-request risk, dispatches specialist QA agents in parallel, pauses for human approval when risk is high, and produces an auditable release recommendation.
 
-Unlike generic AI testing examples, this system is opinionated for CI/CD: fail closed on uncertainty, preserve full run state, and generate artifacts that are useful to developers, QA leads, and release managers.
+The system records the risk assessment, test evidence, agent errors, and human decisions so developers, QA leads, and release managers can review the basis for each recommendation.
+
+## Start here
+
+- **Reviewing a pull request** — Follow [Review your first pull request](review-a-pr.md) to confirm the run, handle an approval request, and decide whether the evidence supports merging.
+- **Setting up a test installation** — Start with [Install and configure the system](part1/03-setup.md), then check [the runtime settings](part3/08-configuration.md).
+- **Diagnosing a stalled run** — Start with [Troubleshoot runs and recover](part4/13-troubleshooting.md).
 
 ## Author and research context
 

@@ -15,13 +15,15 @@ A complete run usually yields:
 
 ## Verdict semantics
 
-Common verdict categories:
+The Phase 3 summary reports `PASS`, `FAIL`, or `NEEDS_REVIEW` and records a `verdict_reason`.
 
-- APPROVED: evidence supports merge readiness.
-- BLOCKED: critical failures or unacceptable risk.
-- NEEDS_REVIEW: uncertainty or mixed signals require human judgment.
+| Verdict | What to review |
+| --- | --- |
+| `PASS` | Confirm tests ran and covered the change. The aggregator can also emit a low-risk fallback `PASS` when no test cases ran. |
+| `FAIL` | Check for critical defects, a test pass rate below 95%, or a high-risk run that lost test evidence because agents failed. |
+| `NEEDS_REVIEW` | Read the reason, defect severity, and errors. This can indicate high-severity defects or limited evidence. |
 
-Interpret verdict together with risk factors and error ledger.
+Review `eval_passed` separately. It represents the report evaluation outcome, while the summary verdict describes Phase 3. When a reviewer rejects a paused run, the pipeline ends with a rejection report before the normal Phase 3 summary. Use the [reviewer walkthrough](../review-a-pr.md#read-the-result) to check the evidence in context.
 
 ## Defect interpretation model
 

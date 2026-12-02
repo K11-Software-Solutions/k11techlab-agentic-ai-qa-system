@@ -44,7 +44,7 @@ Combine this with logs for timing and failure diagnosis.
 
 ## CI integration guidance
 
-- Treat BLOCKED and NEEDS_REVIEW as merge-blocking by default.
+- Keep `FAIL`, `NEEDS_REVIEW`, and runs with incomplete evidence out of automatic merge. Confirm the test counts and evaluation result before acting on a `PASS`.
 - Publish report artifacts in CI summary.
 - Link run_id to commit SHA and PR number in build metadata.
 

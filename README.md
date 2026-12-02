@@ -12,7 +12,9 @@ A production-grade, LangGraph-native CI/CD quality pipeline: **14 specialist age
 
 For a full chapter-by-chapter manual of this system, start here:
 
-- [Agentic AI QA System book](docs/book/index.md)
+- [Read the Agentic AI QA System User Manual](https://k11-software-solutions.github.io/k11techlab-agentic-ai-qa-system/)
+- [Review your first pull request](https://k11-software-solutions.github.io/k11techlab-agentic-ai-qa-system/review-a-pr/)
+- [Book source](docs/book/index.md)
 
 ---
 

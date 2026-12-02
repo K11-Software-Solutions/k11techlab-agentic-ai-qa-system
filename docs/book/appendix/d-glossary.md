@@ -30,7 +30,7 @@ A planned testing unit describing what to validate and with what priority.
 
 ## Verdict
 
-Final recommendation category such as APPROVED, BLOCKED, or NEEDS_REVIEW.
+The Phase 3 summary's `PASS`, `FAIL`, or `NEEDS_REVIEW` result. Review its reason and evidence alongside the separate report evaluation outcome.
 
 ## Checkpointer
 

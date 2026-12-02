@@ -4,7 +4,7 @@ Human-in-the-loop control is a reliability feature, not a fallback for weak auto
 
 ## Trigger condition
 
-The graph routes to human review when risk score crosses configured threshold (default commonly 0.85) or when consensus logic marks uncertainty as elevated.
+The main pipeline pauses before specialist testing when the risk score is at least 0.85.
 
 ## Pause and resume mechanics
 
@@ -14,6 +14,8 @@ At the gate:
 2. Execution interrupts at review node.
 3. Reviewer approves or rejects through API or Slack command.
 4. Graph resumes from checkpoint with decision metadata.
+
+Approval lets the run continue to specialist testing. Rejection ends the run with a rejection report. See [the reviewer walkthrough](../review-a-pr.md#handle-a-review-request).
 
 This ensures no state is lost while awaiting review.
 

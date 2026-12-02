@@ -34,6 +34,7 @@ docs_dir: docs/book
 
 nav:
   - Home: index.md
+  - Review your first pull request: review-a-pr.md
   - Part I - Why and What:
       - 1. How Specialist Agents Protect Pull Requests from Hidden Risk: part1/01-why.md
       - 2. How the System Architecture, Components, and Execution Flow Fit Together: part1/02-system.md
